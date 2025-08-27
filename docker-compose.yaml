@@ -1,0 +1,54 @@
+version: '3.9'
+services:
+  app:
+    container_name: teste-api-motorista-veiculo
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    networks:
+      - api-motorista-veiculo-network
+    ports:
+      - 8080:8080
+    depends_on:
+      - mysql
+
+  mysql:
+    container_name: api-motorista-veiculo-mysql
+    image: mysql:8.0
+    command: --default-authentication-plugin=mysql_native_password
+    restart: always
+    tty: true
+    volumes:
+      - api-motorista-veiculo-data:/var/lib/mysql/
+      - ./docker/mysql/my.cnf:/etc/mysql/my.cnf
+    networks:
+      - api-motorista-veiculo-network
+    ports:
+      - '3307:3306'
+    environment:
+      MYSQL_DATABASE: api_motorista_veiculo
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+
+  phpmyadmin:
+      container_name: api-motorista-veiculo-phpmyadmin
+      image: phpmyadmin:5.2
+      restart: always
+      ports:
+        - '8888:80'
+      networks:
+        - api-motorista-veiculo-network
+      environment:
+        PMA_HOST: api-motorista-veiculo-mysql
+      depends_on:
+        - mysql
+
+networks:
+  api-motorista-veiculo-network:
+    driver: bridge
+
+volumes:
+  api-motorista-veiculo-data:
+    driver: local
